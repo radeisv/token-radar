@@ -5,7 +5,7 @@
   var app = el('board');
   var PAGE = 50;
   var state = { lang: 'en', q: '', category: 'all', chain: 'all', scope: 'all', tab: 'pre-token', sort: 'implied', dir: -1, selected: null, page: 1, deposit: 10000, verdict: 'all',
-    sb: { scale: 1, growth: DATA.model.growth_weight, maturity: DATA.model.maturity_range, chain: DATA.model.chain_step } };
+    sb: { scale: 1, growth: DATA.model.growth_weight, maturity: DATA.model.maturity_range } };
   var BASE_SB = JSON.parse(JSON.stringify(state.sb));
   var PFKEY = 'wr-pf', amt = 500, pfNote = '';
   var pf = { cash: 10000, hold: {} };
@@ -55,8 +55,9 @@
       val: 'Tested out of sample|Fitted on 4 of 5 folds of the {n} traded tokens. The P10–P90 band is this test’s spread.|Variant|Miss|≤3×|Rank ρ|Walk-fwd|Verdict|Worth farming|Marginal|Skip|Deposit|Farmer economics|Share at P10|Net after gas|Break-even|Net/hour|Traded tokens set the curve|TVL log $|Value log $|Traded tokens|Fitted curve|P25–P75 band|Hot — fastest 7-day TVL growth in this snapshot|Tracked since|Paper trading|Simulated: prices frozen at the 2026-11-14 snapshot.|Cash|Holdings|Total|Buy|Sell|Sell all|Amount|Not enough cash|Launchpad — newest pre-token protocols in this snapshot|Newest in this snapshot. Not confirmed launches: no launch date known|Hot|LOO|Newest 30%|Nearest traded comparables',
       rkOf: 'Rank {a} of {b}', cls: 'Close',
       eqTVL: 'TVL', eGrw: '7d', eqAge: 'Age', eChs: 'Chains',
-      eCat: 'Category multiple ({cat})', eGrM: 'Growth multiplier', eMtM: 'Maturity multiplier', eChM: 'Chain multiplier',
+      eCat: 'Category premium', eGrM: 'Growth multiplier', eMtM: 'Maturity multiplier', eChM: 'Chain multiplier',
       fPln: 'Farm plan',
+      eOdd: 'Launch odds',
       dNtA: 'Recomputed here as {val}',
       dNtS: ', same as board.json.',
       dNtD: ', not the board number.',
@@ -98,8 +99,9 @@
       val: 'Diuji di luar sampel|Dipasang pada 4 dari 5 lipatan {n} token yang diperdagangkan. Rentang P10–P90 adalah sebaran tes ini.|Varian|Miss|≤3×|Rank ρ|Walk-fwd|Putusan|Layak di-farming|Marginal|Lewati|Deposit|Ekonomi farming|Bagian pada P10|Netto setelah gas|Titik impas|Netto/jam|Token diperdagangkan menentukan kurva|TVL log $|Nilai log $|Token diperdagangkan|Kurva hasil pas|Rentang P25–P75|Populer — pertumbuhan TVL 7 hari tercepat di snapshot ini|Dilacak sejak|Simulasi trading|Simulasi: harga beku di snapshot 2026-11-14.|Kas|Posisi|Total|Beli|Jual|Jual semua|Jumlah|Kas tidak cukup|Launchpad — protokol pra-token terbaru di snapshot ini|Terbaru di snapshot ini. Bukan peluncuran terkonfirmasi: tanggal peluncuran belum diketahui|Populer|LOO|30% terbaru|Pembanding terdekat',
       rkOf: 'Peringkat {a} dari {b}', cls: 'Tutup',
       eqTVL: 'TVL', eGrw: '7h', eqAge: 'Usia', eChs: 'Chain',
-      eCat: 'Pengali kategori ({cat})', eGrM: 'Pengali pertumbuhan', eMtM: 'Pengali kematangan', eChM: 'Pengali chain',
+      eCat: 'Premi kategori', eGrM: 'Pengali pertumbuhan', eMtM: 'Pengali kematangan', eChM: 'Pengali chain',
       fPln: 'Rencana farming',
+      eOdd: 'Peluang launch',
       dNtA: 'Dihitung ulang di sini menjadi {val}',
       dNtS: ', sama board.json.',
       dNtD: ', bukan angka papan.',
@@ -141,8 +143,9 @@
       val: 'Probado fuera de muestra|Ajustado con 4 de 5 pliegues de los {n} tokens negociados. La banda P10–P90 es la dispersión de esta prueba.|Variante|Error|≤3×|Rango ρ|Adelante|Veredicto|Vale la pena|Marginal|Omitir|Depósito|Economía del farming|Parte en P10|Neto tras gas|Equilibrio|Neto/hora|Los tokens que cotizan fijan la curva|TVL log $|Valor log $|Tokens negociados|Curva ajustada|Banda P25–P75|Tendencia — mayor crecimiento de TVL en 7 días en esta instantánea|Seguido desde|Trading simulado|Simulación: precios fijos en la instantánea 2026-11-14.|Efectivo|Posiciones|Total|Comprar|Vender|Vender todo|Cantidad|Efectivo insuficiente|Launchpad — protocolos pre-token más recientes de esta instantánea|Los más recientes de esta instantánea. No son lanzamientos confirmados: no se conoce fecha de lanzamiento|Tendencia|LOO|30% más recientes|Comparables más cercanos',
       rkOf: 'Puesto {a} de {b}', cls: 'Cerrar',
       eqTVL: 'TVL', eGrw: '7d', eqAge: 'Antigüedad', eChs: 'Cadenas',
-      eCat: 'Múltiplo de categoría ({cat})', eGrM: 'Multiplicador de crecimiento', eMtM: 'Multiplicador de madurez', eChM: 'Multiplicador de cadena',
+      eCat: 'Prima de categoría', eGrM: 'Multiplicador de crecimiento', eMtM: 'Multiplicador de madurez', eChM: 'Multiplicador de cadena',
       fPln: 'Plan de farming',
+      eOdd: 'Probabilidad de lanzamiento',
       dNtA: 'Recalculada aquí como {val}',
       dNtS: ', igual que board.json.',
       dNtD: ', no es el número del tablero.',
@@ -184,8 +187,9 @@
       val: '样本外测试|在 {n} 个已交易代币的五折中的四折上拟合。P10–P90 区间即该测试的离散程度。|变体|误差|3倍内|秩 ρ|前向|结论|值得挖矿|一般|跳过|本金|挖矿收益|P10 份额|扣除 gas 后净收益|盈亏点|每小时净收益|已交易代币决定曲线|TVL log $|价值 log $|已交易代币|拟合曲线|P25–P75 区间|热门——本快照中 7 日 TVL 增长最快|收录于|模拟交易|模拟：价格冻结于 2026-11-14 快照。|现金|持仓|总计|买入|卖出|全部卖出|金额|现金不足|Launchpad——本快照最新收录的无代币协议|本快照最新收录。并非已确认的发币：尚无已知的发币日期|热门|LOO|最新 30%|最接近的已交易代币',
       rkOf: '第 {a} 名，共 {b} 名', cls: '关闭',
       eqTVL: 'TVL', eGrw: '7日', eqAge: '年龄', eChs: '链数',
-      eCat: '类别倍数（{cat}）', eGrM: '增长乘数', eMtM: '成熟度乘数', eChM: '链乘数',
+      eCat: '类别溢价', eGrM: '增长乘数', eMtM: '成熟度乘数', eChM: '链乘数',
       fPln: '挖矿计划',
+      eOdd: '发币概率',
       dNtA: '此处重算为 {val}',
       dNtS: '，同 board.json。',
       dNtD: '，非榜单数字。',
@@ -232,10 +236,10 @@
     var growthMult = 1 + (growth / 100) * m.growth;
     var age = row.age_days == null ? DATA.model.unknown_age_days : row.age_days;
     var maturity = DATA.model.maturity_floor + (Math.min(Math.max(age, 0), DATA.model.maturity_days) / DATA.model.maturity_days) * m.maturity;
-    var chainMult = 1 + Math.min(Math.max((row.chains || []).length - 1, 0), DATA.model.chain_cap) * m.chain;
-    return Math.max(1, Math.round(row.tvl_usd * row.category_multiple * m.scale * growthMult * maturity * chainMult));
+    var curve = Math.exp(DATA.validation.curve_a_full + DATA.validation.curve_b_full * Math.log(row.tvl_usd));
+    return Math.max(1, Math.round(curve * row.category_multiple * m.scale * growthMult * maturity));
   }
-  function sandboxActive() { return state.sb.scale !== 1 || state.sb.growth !== BASE_SB.growth || state.sb.maturity !== BASE_SB.maturity || state.sb.chain !== BASE_SB.chain; }
+  function sandboxActive() { return state.sb.scale !== 1 || state.sb.growth !== BASE_SB.growth || state.sb.maturity !== BASE_SB.maturity; }
   function shownValue(row) { return sandboxActive() ? impliedOf(row, state.sb) : row.implied_value_usd; }
 
   function holdDaysFor(age) { if (age == null) return 30; if (age < 180) return 60; if (age < 365) return 45; return 30; }
@@ -565,10 +569,10 @@
     var catRows = DATA.catstats.map(function (c) { return '<tr><td>' + esc(c[0]) + '</td><td class="num">' + c[1].toFixed(2) + '</td><td class="num">' + c[2] + '</td><td class="num">' + c[3] + '/' + c[4] + '</td><td class="num">' + (c[5] == null ? '—' : c[5] + '%') + '</td><td class="num">' + (c[6] == null ? '—' : c[6].toFixed(2)) + '</td></tr>'; }).join('');
     slot.innerHTML = validHtml() + '<section class="panel model"><h2>' + esc(t('mTit')) + '</h2>' +
       '<p class="sub">' + esc(t('mInt')) + '</p>' +
-      '<div class="formula">implied = round( tvl_usd × <b>category</b> × (1 + clamp(change_7d, ' + m.growth_floor + ', ' + m.growth_cap + ') / 100 × ' + m.growth_weight + ') × (' + m.maturity_floor + ' + min(age_days, ' + m.maturity_days + ') / ' + m.maturity_days + ' × ' + m.maturity_range + ') × (1 + min(chains − 1, ' + m.chain_cap + ') × ' + m.chain_step + ') )</div>' +
+      '<div class="formula">implied = round( exp(' + DATA.validation.curve_a + ' + ' + DATA.validation.curve_b + ' × ln(tvl_usd)) × <b>premium</b> × (1 + clamp(change_7d, ' + m.growth_floor + ', ' + m.growth_cap + ') / 100 × ' + m.growth_weight + ') × (' + m.maturity_floor + ' + min(age_days, ' + m.maturity_days + ') / ' + m.maturity_days + ' × ' + m.maturity_range + ') )</div>' +
       '<h3 style="margin:0 0 8px;font-size:15px">' + esc(t('sbTit')) + '</h3>' +
       '<p class="sub">' + esc(t('sbInt')) + '</p>' +
-      '<div class="sandbox">' + [['scale', 'sbSc', .5, 1.5, .05], ['growth', 'sbGr', 0, 1, .05], ['maturity', 'sbMt', 0, .6, .05], ['chain', 'sbCh', 0, .05, .01]].map(function (f) { return '<div class="field"><label for="sb-' + f[0] + '">' + esc(t(f[1])) + ' <output id="sb-' + f[0] + '-v">' + state.sb[f[0]].toFixed(2) + '</output></label><input type="range" id="sb-' + f[0] + '" min="' + f[2] + '" max="' + f[3] + '" step="' + f[4] + '" value="' + state.sb[f[0]] + '"></div>'; }).join('') +
+      '<div class="sandbox">' + [['scale', 'sbSc', .5, 1.5, .05], ['growth', 'sbGr', 0, 1, .05], ['maturity', 'sbMt', 0, .6, .05]].map(function (f) { return '<div class="field"><label for="sb-' + f[0] + '">' + esc(t(f[1])) + ' <output id="sb-' + f[0] + '-v">' + state.sb[f[0]].toFixed(2) + '</output></label><input type="range" id="sb-' + f[0] + '" min="' + f[2] + '" max="' + f[3] + '" step="' + f[4] + '" value="' + state.sb[f[0]] + '"></div>'; }).join('') +
       '</div><button class="button ghost" type="button" id="sb-reset">' + esc(t('sbRst')) + '</button>' +
       '<h3 style="margin:18px 0 4px;font-size:15px">' + esc(t('cTit')) + '</h3>' +
       '<table class="cat-table"><thead>' + ths([t('cat'), '×', cstr(0), cstr(1), cstr(2), cstr(3)]) + '</thead><tbody>' + catRows + '</tbody></table>' +
@@ -582,9 +586,9 @@
         renderTable();
       });
     };
-    ['scale', 'growth', 'maturity', 'chain'].forEach(function (k) { bind('sb-' + k, k); });
+    ['scale', 'growth', 'maturity'].forEach(function (k) { bind('sb-' + k, k); });
     el('sb-reset').addEventListener('click', function () {
-      state.sb = { scale: 1, growth: BASE_SB.growth, maturity: BASE_SB.maturity, chain: BASE_SB.chain };
+      state.sb = { scale: 1, growth: BASE_SB.growth, maturity: BASE_SB.maturity };
       render();
     });
   }
@@ -634,10 +638,10 @@
     state.selected = slug;
     if (!fromHash) writeHash();
     ensureDialog();
-    var recomputed = 0, steps = [], share = 0, net = 0, hours = 1, beTxt = '', why = '', run1 = 0, run2 = 0, run3 = 0, run4 = 0;
+    var recomputed = 0, steps = [], share = 0, net = 0, hours = 1, beTxt = '', why = '', run1 = 0, run2 = 0, run3 = 0;
     if (row) {
-      recomputed = impliedOf(row, { scale: 1, growth: DATA.model.growth_weight, maturity: DATA.model.maturity_range, chain: DATA.model.chain_step });
-      run1 = row.tvl_usd * row.category_multiple; run2 = run1 * row.growth_multiplier; run3 = run2 * row.maturity_multiplier; run4 = run3 * row.chain_multiplier;
+      recomputed = impliedOf(row, { scale: 1, growth: DATA.model.growth_weight, maturity: DATA.model.maturity_range });
+      run1 = Math.exp(DATA.validation.curve_a_full + DATA.validation.curve_b_full * Math.log(row.tvl_usd)) * row.category_multiple; run2 = run1 * row.growth_multiplier; run3 = run2 * row.maturity_multiplier;
       steps = farmSteps(row);
       share = row.band_lo_usd * state.deposit / row.tvl_usd;
       net = share - 15;
@@ -647,23 +651,23 @@
       why = row.watchlist ? t('wWch', { n: Math.round(DATA.floor_usd / 1e6) }) : t('wErl');
     }
     var html = live ? liveHtml(live) : detailHead((row.rank > 0 ? t('rkOf', { a: row.rank, b: DATA.board_size }) : 'Launchpad') + ' · ' + (row.watchlist ? t('wLst') : t('early')), row.name, (row.category || t('other')) + ' on ' + ((row.chains || []).join(', ') || '—')) +
-      '<div class="detail-body"><section class="detail-section"><h3>' + esc(t('howMade')) + '</h3><div class="equation">' +
-      [[t('eqTVL'), fmtUsd(row.tvl_usd)], [t('eGrw'), fmtPct(row.change_7d)], [t('eqAge'), fmtAge(row.age_days)], [vstr(24), row.listed_at || ''], [t('eChs'), (row.chains || []).length], [t('eCat', { cat: row.category || t('other') }), row.category_multiple.toFixed(2) + ' → ' + fmtUsd(run1)], [t('eGrM'), row.growth_multiplier + ' → ' + fmtUsd(run2)], [t('eMtM'), row.maturity_multiplier + ' → ' + fmtUsd(run3)], [t('eChM'), row.chain_multiplier + ' → ' + fmtUsd(run4)]].filter(function (p) { return p[1] !== ''; }).map(function (p) { return eqRow(p[0], p[1]); }).join('') +
+      '<div class="detail-body"><div class="detail-cols"><div class="detail-col"><section class="detail-section"><h3>' + esc(t('howMade')) + '</h3><div class="equation">' +
+      [[t('eqTVL'), fmtUsd(row.tvl_usd)], [t('eGrw'), fmtPct(row.change_7d)], [t('eqAge'), fmtAge(row.age_days)], [vstr(24), row.listed_at || ''], [t('eOdd'), Math.round((row.token_odds || 0) * 100) + '%'], [t('eCat'), row.category_multiple.toFixed(2) + ' → ' + fmtUsd(run1)], [t('eGrM'), row.growth_multiplier + ' → ' + fmtUsd(run2)], [t('eMtM'), row.maturity_multiplier + ' → ' + fmtUsd(run3)]].filter(function (p) { return p[1] !== ''; }).map(function (p) { return eqRow(p[0], p[1]); }).join('') +
       '<div class="total"><span>' + esc(t('impl')) + '</span><b class="num">' + fmtUsd(row.implied_value_usd) + '</b></div></div>' +
-      '<p class="sub">' + esc(t('dNtA', { val: fmtUsd(recomputed) })) + esc(recomputed === row.implied_value_usd ? t('dNtS') : t('dNtD')) + ' ' + esc(why) + '</p>' +
-      '<h3 style="margin:18px 0 8px;font-size:15px">' + esc(vstr(40)) + '</h3>' +
-      (row.cmp || []).map(function (c) { return '<div class="name"><b>' + esc(c[0]) + (c[1] ? ' (' + esc(c[1]) + ')' : '') + '</b><span class="sub">' + fmtUsd(c[2]) + ' TVL · ' + fmtUsd(c[3]) + ' cap</span></div>'; }).join('') +
+      '<p class="sub">' + esc(t('dNtA', { val: fmtUsd(recomputed) })) + esc(recomputed === row.implied_value_usd ? t('dNtS') : t('dNtD')) + '</p>' +
+      '<h3 style="margin:18px 0 8px;font-size:15px">' + esc(vstr(40)) + '</h3><div class="cmp-grid">' +
+      (row.cmp || []).map(function (c) { return '<div class="name"><b>' + esc(c[0]) + (c[1] ? ' (' + esc(c[1]) + ')' : '') + '</b><span class="sub">' + fmtUsd(c[2]) + ' TVL · ' + fmtUsd(c[3]) + ' cap</span></div>'; }).join('') + '</div>' +
       '</section>' +
       '<section class="detail-section"><h3>' + esc(vstr(12)) + '</h3><div class="equation">' +
-      [[13, fmtUsd(share)], [14, fmtUsd(net)], [15, beTxt], [16, fmtUsd(net / hours)]].map(function (p) { return eqRow(vstr(p[0]), p[1]); }).join('') + '</div>' +
-      '<p class="sub">' + esc(row.verdict_why) + '</p></section>' +
-      '<section class="detail-section"><h3>' + esc(t('fPln')) + '</h3><ol class="steps">' +
+      [[13, fmtUsd(share)], [14, fmtUsd(net)], [15, beTxt], [16, fmtUsd(state.deposit === 10000 && row.farm_per_hour_usd != null ? row.farm_per_hour_usd : net / hours)]].map(function (p) { return eqRow(vstr(p[0]), p[1]); }).join('') + '</div>' +
+      '<p class="sub">' + esc(row.verdict_why) + '</p></section></div>' +
+      '<div class="detail-col"><section class="detail-section"><h3>' + esc(t('fPln')) + '</h3><ol class="steps">' +
       steps.map(function (s) {
         var at = s.indexOf(' Cost: ');
         var action = at >= 0 ? s.slice(0, at) : s;
         var tail = at >= 0 ? s.slice(at + 1) : '';
         return '<li><b>' + esc(action) + '</b><span class="cost">' + esc(tail) + '</span></li>';
-      }).join('') + '</ol></section></div>';
+      }).join('') + '</ol></section></div></div></div>';
     dialog.innerHTML = html;
     if (typeof dialog.showModal === 'function') { if (!dialog.open) dialog.showModal(); }
     else dialog.setAttribute('open', '');
