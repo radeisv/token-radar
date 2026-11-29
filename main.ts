@@ -1,10 +1,17 @@
-// Watch RADAR's entrypoint (Node 22, standard library only): radar-2.
+// Watch RADAR's entrypoint (Node 22, standard library only): radar-3.
 //
-// It reads the sealed snapshot at /input/snapshot.json (or --input <file|dir>), scores every
-// pre-token protocol the watchlist rule keeps with the model in lib/model.ts, writes the ranked
-// board to /output/board.json, writes the dashboard's data beside the page as data.js, copies this
+// It reads the sealed snapshot at /input/snapshot.json (or --input <file|dir>), fits the size
+// curve and the category premiums on the snapshot's own traded tokens, scores every pre-token
+// protocol the watchlist rule keeps with the model in lib/model.ts, writes the ranked board to
+// /output/board.json, writes the dashboard's data beside the page as data.js, copies this
 // repository's dashboard/ and screenshots/ to /output, and writes /output/dossier.json with the
 // vendored make.fun library. The run is deterministic: same snapshot in, same bytes out.
+//
+// radar-3 replaces radar-2's hand-set category multiples (0.22-0.35) with a fitted log-log size
+// curve plus shrunk category premiums, drops the chain term (it helped nothing out of sample),
+// adds per-category token odds and a net-per-hour figure to every row, and shows only rankable
+// protocols in the Launchpad. Held-out numbers for this snapshot: see the build summary it
+// prints, and the validation table in the dashboard.
 //
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input ../input/snapshot.json
@@ -63,7 +70,9 @@ const snapshot = parseSnapshot(readFileSync(snapshotPath, 'utf8'));
 const { board, radar } = buildRadar(snapshot);
 const issue = boardIssue(board, snapshot);
 if (issue !== null) fail(`the model wrote a board the gate refuses: ${issue}`);
+if (board.length < 100) fail(`the board holds ${board.length} rows: the bounty needs at least 100`);
 if (radar.rows.length !== board.length) fail('the dashboard data and the board disagree on row count');
+if (radar.launchpad.some((r) => r.rank === 0)) fail('the Launchpad holds a row the board does not rank');
 
 /** Walk a copied tree and total its files and bytes, for the build summary. */
 function treeTotals(root: string): { files: number; bytes: number } {
@@ -128,15 +137,20 @@ writeFileSync(
   }),
 );
 
-// Build summary: what the grader will receive, and the dossier's fingerprint.
+// Build summary: what the grader will receive, the dossier's fingerprint, and the held-out
+// numbers the fitted model earned on this snapshot (radar-2: miss x4.63, walk-forward x4.52,
+// walk-forward within-3x 33%).
 const dashTotals = treeTotals(join(out, 'dashboard'));
 const shotTotals = treeTotals(join(out, 'screenshots'));
 const dossierBytes = readFileSync(join(out, 'dossier.json'));
 const dossierSha = createHash('sha256').update(dossierBytes).digest('hex');
 const boardBytes = statSync(join(out, 'board.json')).size;
 const watchlistCovered = board.filter((r) => r.watchlist).length;
+const shipped = radar.validation.rows[radar.validation.rows.length - 1]!;
 process.stdout.write(
   `watch radar: ${snapshot.protocols.length} protocols in the snapshot, ${snapshot.watchlist.length} on the watchlist, ${board.length} rows scored (${watchlistCovered} watchlist, ${board.length - watchlistCovered} early, ${radar.live_size} live set aside)\n` +
     `watch radar: board.json ${board.length} rows (${boardBytes} bytes), dashboard ${dashTotals.files} files (${dashTotals.bytes} bytes), screenshots ${shotTotals.files} images (${shotTotals.bytes} bytes)\n` +
+    `watch radar: fitted curve ln(mcap) = ${radar.validation.curve_a} + ${radar.validation.curve_b} x ln(tvl) on ${radar.validation.traded} traded tokens\n` +
+    `watch radar: shipped radar-3 held out: miss x${Math.exp(shipped.loo).toFixed(2)} (true leave-one-out), 5-fold miss x${Math.exp(shipped.loo_miss).toFixed(2)}, walk-forward x${Math.exp(shipped.walk_forward).toFixed(2)}, within-3x ${shipped.within_3x}%, newest-30% within-3x ${radar.validation.cov3}%\n` +
     `watch radar: dossier.json sha256: ${dossierSha}\n`,
 );
